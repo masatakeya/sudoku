@@ -4,25 +4,24 @@ import { DIFFICULTIES } from '../lib/sudoku.js';
 
 const SAVE_KEY = 'sudoku:game:v2';
 const BEST_KEY = 'sudoku:best:v2';
+const HIGHSCORE_KEY = 'sudoku:highscore:v1';
 
 function loadSaved() {
-  const best = loadBest();
-  try {
-    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (saved && saved.status === 'playing' && DIFFICULTIES[saved.difficulty]) {
-      return { ...saved, best, history: [] };
-    }
-  } catch {
-    // 壊れた保存データは無視して新しく始める
+  const records = { best: loadJSON(BEST_KEY, {}), highScores: loadJSON(HIGHSCORE_KEY, {}) };
+  const saved = loadJSON(SAVE_KEY, null);
+  if (saved && saved.status === 'playing' && DIFFICULTIES[saved.difficulty]) {
+    // 得点機能より前に保存されたゲームは 0 点から
+    return { score: 0, streak: 0, lastGain: null, bonus: null, ...saved, ...records, history: [] };
   }
-  return createGame('easy', best);
+  return createGame('easy', records);
 }
 
-function loadBest() {
+function loadJSON(key, fallback) {
   try {
-    return JSON.parse(localStorage.getItem(BEST_KEY)) ?? {};
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
   } catch {
-    return {};
+    // 壊れた保存データは無視する
+    return fallback;
   }
 }
 
@@ -38,13 +37,17 @@ export function useGame() {
 
   // 自動保存（Undo履歴とベストタイムは途中経過に含めない）
   useEffect(() => {
-    const { history: _history, best: _best, ...rest } = state;
+    const { history: _history, best: _best, highScores: _highScores, ...rest } = state;
     localStorage.setItem(SAVE_KEY, JSON.stringify(rest));
   }, [state]);
 
   useEffect(() => {
     localStorage.setItem(BEST_KEY, JSON.stringify(state.best));
   }, [state.best]);
+
+  useEffect(() => {
+    localStorage.setItem(HIGHSCORE_KEY, JSON.stringify(state.highScores));
+  }, [state.highScores]);
 
   // タイマー：プレイ中かつタブが表示されているときだけ進める
   useEffect(() => {
