@@ -1,5 +1,7 @@
 # 数独
 
+https://masatakeya.github.io/sudoku/ で遊べます。
+
 方眼ノートに鉛筆と赤ペンで解く感覚の数独です。React + Vite + Tailwind CSS で作っています。
 
 ## 遊び方
@@ -19,6 +21,8 @@ npm run build   # 本番ビルド
 npm run lint
 node scripts/check-sudoku.mjs   # 問題生成の検証（解が一つか、速度）
 ```
+
+main に push すると GitHub Actions がビルドして GitHub Pages に公開します（`.github/workflows/deploy.yml`）。
 
 ## 構成
 
