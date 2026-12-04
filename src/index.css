@@ -2,12 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-}
-
 body {
-  @apply bg-slate-50 text-slate-900 overflow-hidden;
+  @apply bg-paper text-ink font-sans antialiased;
+  /* 方眼ノートの5mm方眼 */
+  background-image:
+    linear-gradient(to right, rgb(201 214 227 / 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(201 214 227 / 0.45) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
-/* Custom scrollbar if needed, but keeping it simple */
+button:focus-visible,
+select:focus-visible {
+  @apply outline outline-2 outline-offset-2 outline-pen;
+}
+[role='gridcell']:focus-visible {
+  @apply outline outline-2 -outline-offset-2 outline-pen;
+}
+
+/* 花丸を描く */
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw 1.4s ease-out forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 赤ペンで書き込んだ瞬間 */
+.ink-in {
+  animation: ink-in 0.18s ease-out;
+}
+@keyframes ink-in {
+  from {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .ink-in {
+    animation: none;
+  }
+}

@@ -1,16 +1,28 @@
-# React + Vite
+# 数独
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+方眼ノートに鉛筆と赤ペンで解く感覚の数独です。React + Vite + Tailwind CSS で作っています。
 
-Currently, two official plugins are available:
+## 遊び方
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- マスを選んで数字を書く（数字キーでも入力できます）
+- 間違えると赤ペンで線が引かれます。ミスが3回になると終了です
+- メモ（N）で候補を鉛筆書きできます。「候補をすべてメモする」で一括入力もできます
+- 戻す（⌘Z / Ctrl+Z）、消す（Delete）、ヒント（H）、矢印キーで移動
+- 途中の盤面は自動保存されます。ヒントなしでクリアすると、難しさごとの最速タイムが記録されます
 
-## React Compiler
+## 開発
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```sh
+npm install
+npm run dev     # 開発サーバー
+npm run build   # 本番ビルド
+npm run lint
+node scripts/check-sudoku.mjs   # 問題生成の検証（解が一つか、速度）
+```
 
-## Expanding the ESLint configuration
+## 構成
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `src/lib/sudoku.js` — 解く・数える・問題を作る（ビットマスクと MRV）
+- `src/game/gameReducer.js` — ゲームの状態遷移（入力・メモ・Undo・ヒント・勝敗）
+- `src/game/useGame.js` — 自動保存、タイマー、キーボード操作
+- `src/components/` — 盤面、操作パネル、結果表示（花丸）
